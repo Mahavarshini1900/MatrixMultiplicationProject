@@ -1,0 +1,43 @@
+Performance Evaluation II: runtime environment snapshot
+Experiment recorded: 2026-10-14T11:22:56-04:00
+Architecture: arm64
+ProductName:		macOS
+ProductVersion:		26.6.2
+BuildVersion:		25G83
+
+Compiler command: /usr/bin/clang++
+Apple clang version 21.0.0 (clang-2100.3.34.2)
+Target: arm64-apple-darwin25.6.0
+Thread model: posix
+InstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin
+C++ standard: C++17
+Optimization: -O2, applied to the entire program
+Build command (from the project directory):
+/usr/bin/clang++ -std=c++17 -O2 -Wall -Wextra -pedantic main.cpp -o main_release
+Cursor task: Build main.cpp (Release)
+Run command: ./main_release (menu option 4)
+
+Clock: std::chrono::steady_clock; elapsed seconds as double
+Input matrices: two n x n all-ones matrices, created outside timing
+Algorithms: no-counter versions of the existing Direct and Strassen code
+Warm-up: one untimed call per runtime algorithm at each n
+Validation: compare with counted versions and check every entry equals n, outside timing
+Calibration: start m=1; time both methods; double m (up to 1000000)
+Target: faster batch >= 0.1 seconds
+Soft limit: stop increasing m if the next slower batch is predicted to exceed 1 second
+A single multiplication may exceed the soft limit; the limit cannot interrupt a call
+Measurement order: Direct then Strassen, sequentially in the same process
+Final measurement: fresh batch per algorithm, same m; report batch seconds / m
+Calibration results and warm-ups are not included in the reported averages
+Timed overhead: batch loop, result assignment and one volatile scalar write per repetition
+Internal allocations, recursion, block copies and temporary cleanup are timed
+Final retained result verification and destruction are outside timing
+Input/output and theory checks are outside timing
+
+Validation runs completed in order: maxN=64, maxN=128, maxN=256
+Final runtime_comparison.csv and runtime plot: maxN=256
+All correctness checks passed; every recorded average is positive
+The faster batches were below the 0.1-second target because of the bounded repetition policy
+The n=1 case reached the repetition cap; larger sizes reached the slower-batch limit
+These are single-batch measurements on this machine; background load and thermal state can vary
+This file is a manual snapshot. Update it after changing build settings or rerunning experiments

@@ -1,0 +1,25 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug main.cpp",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${workspaceFolder}/main",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "terminal": "integrated",
+      "preLaunchTask": "Build main.cpp"
+    },
+    {
+      "name": "Run runtime experiment (Release)",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${workspaceFolder}/main_release",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "terminal": "integrated",
+      "preLaunchTask": "Build main.cpp (Release)"
+    }
+  ]
+}
