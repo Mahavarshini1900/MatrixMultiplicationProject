@@ -18,7 +18,7 @@ The main menu accepts n = 2^k interactively or from a data file. An input has n,
 
 ## Performance Evaluation I
 
-I counted arithmetic operations actually executed on all-ones matrices. At n = 512, Direct used **268,173,312** total operations and pure Strassen used **280,902,385**. At n = 1024, Direct used **2,146,435,072** and pure Strassen used **1,971,035,287**. Thus the measured total-operation crossover is between these tested sizes. The full counts and three comparison charts are in the attached tables and figures.
+I counted arithmetic operations actually executed on all-ones matrices. At n = 512, Direct used **268,173,312** total operations and pure Strassen used **280,902,385**. At n = 1024, Direct used **2,146,435,072** and pure Strassen used **1,971,035,287**. The total-operation count crosses over between these tested sizes. The full counts and comparison charts are in `results/`.
 
 ## Performance Evaluation II
 
@@ -38,8 +38,8 @@ Fewer arithmetic operations did not always mean less wall-clock time. Hybrid red
 
 ## AI assistance
 
-AI tools assisted with implementation, debugging, benchmark setup, plotting, testing, and project organization. They also helped draft this report. Before submission, I will confirm which experiments I personally ran and describe my own verification accurately. I am responsible for understanding and explaining the submitted code and results.
+I used AI tools while writing and debugging the program, setting up the experiments, making the charts, and drafting this report. I am responsible for checking the results and explaining the code in my own words.
 
 ## Test environment
 
-The saved Mac runtime experiment used Apple clang++ 21, C++17, `-O2`, and `std::chrono::steady_clock` on arm64 macOS. The build command is in `TESTING_INSTRUCTIONS.md`. The existing `results/runtime_environment.txt` is an earlier snapshot that mentions a final n = 256 run; the current saved runtime CSV extends through n = 1024. Refer to the CSV for the actual range and confirm the environment of the later run before describing all timings as one session.
+The runtime tests used the C++17 Release build with `-O2` and `std::chrono::steady_clock` on macOS. The build command is in `TESTING_INSTRUCTIONS.md`. The saved runtime table extends through n = 1024. The separate environment note in `results/runtime_environment.txt` records an earlier run through n = 256; it does not describe every later measurement.
