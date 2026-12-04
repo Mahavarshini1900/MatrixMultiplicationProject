@@ -59,7 +59,7 @@ bool readMatrices(const char* input, int method, Matrix& A, Matrix& B,
     for (int i = 0; i < n; i++) {
         for (int j = 0; j < n; j++) {
             if (!(in >> A[i][j]) || A[i][j] < 1 || A[i][j] > 1000) {
-                error = "Matrix A needs n squared positive integers, each at most 1000.";
+                error = "Matrix A must have n × n values from 1 to 1000.";
                 return false;
             }
         }
@@ -67,7 +67,7 @@ bool readMatrices(const char* input, int method, Matrix& A, Matrix& B,
     for (int i = 0; i < n; i++) {
         for (int j = 0; j < n; j++) {
             if (!(in >> B[i][j]) || B[i][j] < 1 || B[i][j] > 1000) {
-                error = "Matrix B needs n squared positive integers, each at most 1000.";
+                error = "Matrix B must have n × n values from 1 to 1000.";
                 return false;
             }
         }
@@ -191,7 +191,7 @@ extern "C" const char* run_experiment(int kind, int maxN) {
         (kind == 1 && maxN > 64) ||
         (kind == 2 && maxN < 16) ||
         (kind == 4 && (maxN < 0 || maxN > 2))) {
-        reply = "{\"error\":\"Choose an allowed power-of-two size for this experiment.\"}";
+        reply = "{\"error\":\"Choose an allowed size or size family for this experiment.\"}";
         return reply.c_str();
     }
 
@@ -209,7 +209,7 @@ extern "C" const char* run_experiment(int kind, int maxN) {
             if (!matricesEqual(direct, strassen) || !matricesEqual(direct, hybrid) ||
                 dm != static_cast<long long>(n) * n * n ||
                 da != static_cast<long long>(n) * n * (n - 1)) {
-                reply = "{\"error\":\"Operation-count experiment failed a correctness check.\"}";
+                reply = "{\"error\":\"An operation count or product check failed.\"}";
                 return reply.c_str();
             }
             if (!first) out << ',';
@@ -223,14 +223,14 @@ extern "C" const char* run_experiment(int kind, int maxN) {
             Matrix B = A;
             int repetitions = chooseRuntimeRepetitions(A, B);
             if (repetitions == 0) {
-                reply = "{\"error\":\"Runtime calibration failed.\"}";
+                reply = "{\"error\":\"A result check failed while setting up timing.\"}";
                 return reply.c_str();
             }
             double direct = measureRuntimeBatch(A, B, repetitions, false);
             double strassen = measureRuntimeBatch(A, B, repetitions, true);
             double hybrid = measureHybridBatch(A, B, repetitions, 64);
             if (direct < 0 || strassen < 0 || hybrid < 0) {
-                reply = "{\"error\":\"Runtime result check failed.\"}";
+                reply = "{\"error\":\"A timed result did not match the expected product.\"}";
                 return reply.c_str();
             }
             if (!first) out << ',';
@@ -242,19 +242,39 @@ extern "C" const char* run_experiment(int kind, int maxN) {
     } else if (kind == 2) {
         Matrix A(maxN, std::vector<long long>(maxN, 1));
         Matrix B = A;
+        Matrix direct = directMultiplyRuntime(A, B);
         for (int cutoff = 2; cutoff <= maxN; cutoff *= 2) {
             Matrix warm = hybridMultiplyRuntime(A, B, cutoff);
-            if (warm[0][0] != maxN) {
-                reply = "{\"error\":\"Hybrid warm-up result was incorrect.\"}";
+            if (!matricesEqual(warm, direct)) {
+                reply = "{\"error\":\"The Hybrid result did not match Direct before timing.\"}";
                 return reply.c_str();
             }
-            double seconds = measureHybridBatch(A, B, 1, cutoff);
-            if (seconds <= 0) {
-                reply = "{\"error\":\"Hybrid timing check failed.\"}";
+            int repetitions = 1;
+            double batchSeconds = 0;
+            while (true) {
+                batchSeconds = measureHybridBatch(A, B, repetitions, cutoff);
+                if (batchSeconds < 0) {
+                    reply = "{\"error\":\"The timed Hybrid result did not match the expected product.\"}";
+                    return reply.c_str();
+                }
+                if (batchSeconds >= 0.02 || repetitions >= 65536 ||
+                    batchSeconds * 2 > 0.5) {
+                    break;
+                }
+                repetitions *= 2;
+            }
+            double seconds = measureHybridBatch(A, B, repetitions, cutoff);
+            if (seconds < 0) {
+                reply = "{\"error\":\"The timed Hybrid result did not match the expected product.\"}";
+                return reply.c_str();
+            }
+            if (seconds == 0) {
+                reply = "{\"error\":\"The browser clock could not measure the Hybrid time after repeated runs.\"}";
                 return reply.c_str();
             }
             if (!first) out << ',';
-            out << '[' << cutoff << ',' << seconds << ']';
+            out << '[' << cutoff << ',' << repetitions << ','
+                << seconds / repetitions << ']';
             first = false;
         }
     } else if (kind == 3) {
@@ -266,7 +286,7 @@ extern "C" const char* run_experiment(int kind, int maxN) {
             Matrix whole = strassenWholePadding(A, B, wm, wa);
             Matrix odd = strassenOddPadding(A, B, om, oa);
             if (!matricesEqual(direct, whole) || !matricesEqual(direct, odd)) {
-                reply = "{\"error\":\"Arbitrary-size example failed.\"}";
+                reply = "{\"error\":\"A padding result did not match Direct multiplication.\"}";
                 return reply.c_str();
             }
             if (!first) out << ',';
@@ -292,13 +312,13 @@ extern "C" const char* run_experiment(int kind, int maxN) {
             };
             if (!matricesEqual(products[0], products[1]) ||
                 !matricesEqual(products[0], products[2])) {
-                reply = "{\"error\":\"Arbitrary-size performance result did not match Direct.\"}";
+                reply = "{\"error\":\"A padding result did not match Direct multiplication.\"}";
                 return reply.c_str();
             }
             for (int method = 0; method < 3; method++) {
                 Matrix warm = arbitraryRuntimeMethod(A, B, method);
                 if (!matricesEqual(warm, products[method])) {
-                    reply = "{\"error\":\"Arbitrary-size runtime result was incorrect.\"}";
+                    reply = "{\"error\":\"A timed padding result did not match the expected product.\"}";
                     return reply.c_str();
                 }
             }
@@ -309,7 +329,7 @@ extern "C" const char* run_experiment(int kind, int maxN) {
                     batch[method] = measureArbitraryBatch(A, B, method, repetitions);
                 }
             if (batch[0] < 0 || batch[1] < 0 || batch[2] < 0) {
-                    reply = "{\"error\":\"Arbitrary-size timing failed.\"}";
+                    reply = "{\"error\":\"A timed padding result did not match the expected product.\"}";
                     return reply.c_str();
                 }
                 double fastest = std::min(batch[0], std::min(batch[1], batch[2]));
@@ -323,7 +343,7 @@ extern "C" const char* run_experiment(int kind, int maxN) {
             for (int method = 0; method < 3; method++) {
                 seconds[method] = measureArbitraryBatch(A, B, method, repetitions);
                 if (seconds[method] < 0) {
-                    reply = "{\"error\":\"Arbitrary-size timing failed.\"}";
+                    reply = "{\"error\":\"A timed padding result did not match the expected product.\"}";
                     return reply.c_str();
                 }
             }

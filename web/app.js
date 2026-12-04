@@ -7,8 +7,8 @@ const output = document.getElementById("matrix-c");
 const counts = document.getElementById("counts");
 const downloadButton = document.getElementById("download");
 const multiplyButton = document.getElementById("multiply");
-const engineStatus = document.getElementById("engine-status");
 const fileInput = document.getElementById("input-file");
+const openPublished = document.getElementById("open-published");
 
 let engine;
 let resultText = "";
@@ -33,10 +33,18 @@ function loadExample(n) {
 }
 
 function entries(text, n, name) {
-  const values = text.trim().split(/\s+/);
-  if (values.length !== n * n || values.some(value => !/^\d+$/.test(value) ||
-      Number(value) < 1 || Number(value) > 1000)) {
-    throw new Error(`${name} needs ${n} rows of ${n} positive integers (1–1000).`);
+  const rows = text.trim().split(/\r?\n/);
+  if (rows.length !== n) {
+    throw new Error(`${name} needs ${n} rows with ${n} numbers in each row (1–1000).`);
+  }
+  const values = [];
+  for (const row of rows) {
+    const cells = row.trim().split(/\s+/);
+    if (cells.length !== n || cells.some(value => !/^\d+$/.test(value) ||
+        Number(value) < 1 || Number(value) > 1000)) {
+      throw new Error(`${name} needs ${n} rows with ${n} numbers in each row (1–1000).`);
+    }
+    values.push(...cells);
   }
   return values;
 }
@@ -46,18 +54,23 @@ function isPowerOfTwo(n) {
   return n === 1;
 }
 
-function multiply() {
+function clearResult() {
   output.hidden = true;
   counts.hidden = true;
   downloadButton.hidden = true;
+  resultText = "";
+}
+
+function multiply() {
+  clearResult();
   if (!engine) {
-    showMessage("The C++ engine is still loading.");
+    showMessage("The calculation is still loading.");
     return;
   }
 
   const n = Number(sizeInput.value);
   if (!Number.isInteger(n) || n < 1 || n > 128) {
-    showMessage("Choose a whole-number matrix size from 1 to 128.", "error");
+    showMessage("Enter a whole-number matrix size from 1 to 128.", "error");
     return;
   }
 
@@ -82,13 +95,13 @@ function multiply() {
     document.getElementById("matches").textContent = result.matchesDirect ? "PASS" : "FAIL";
     document.getElementById("seconds").textContent = `${timing.seconds.toExponential(3)} s`;
     document.getElementById("repetitions").textContent =
-      `Average of ${timing.repetitions.toLocaleString()} timed runs`;
+      `Average of ${timing.repetitions.toLocaleString()} runs`;
     counts.hidden = false;
     downloadButton.hidden = false;
     showMessage(result.matchesDirect
-      ? `Computed ${n} × ${n} product with ${methodInput.selectedOptions[0].text}.`
+      ? `Used ${methodInput.selectedOptions[0].text} for this ${n} × ${n} multiplication.`
       : "The selected method did not match Direct multiplication.",
-      result.matchesDirect ? "success" : "error");
+      result.matchesDirect ? "" : "error");
   } catch (error) {
     showMessage(error.message || "Could not multiply these matrices.", "error");
   }
@@ -103,19 +116,21 @@ document.getElementById("sample-3").addEventListener("click", () => loadExample(
 fileInput.addEventListener("change", async () => {
   const file = fileInput.files[0];
   if (!file) return;
+  clearResult();
   try {
-    const values = (await file.text()).trim().split(/\s+/);
-    const n = Number(values[0]);
+    const lines = (await file.text()).trim().split(/\r?\n/);
+    const n = Number(lines[0].trim());
     if (!Number.isInteger(n) || n < 1 || n > 128 ||
-        values.length !== 1 + 2 * n * n) {
-      throw new Error("The file needs n, then n rows of A, then n rows of B.");
+        lines.length !== 2 * n + 1) {
+      throw new Error("The file needs n on the first line, then n rows for A and n rows for B.");
     }
-    const rows = values.slice(1);
-    const format = start => Array.from({ length: n }, (_, i) =>
-      rows.slice(start + i * n, start + (i + 1) * n).join(" ")).join("\n");
+    const a = lines.slice(1, n + 1).join("\n");
+    const b = lines.slice(n + 1).join("\n");
+    entries(a, n, "Matrix A");
+    entries(b, n, "Matrix B");
     sizeInput.value = n;
-    matrixA.value = format(0);
-    matrixB.value = format(n * n);
+    matrixA.value = a;
+    matrixB.value = b;
     if (!isPowerOfTwo(n) && (methodInput.value === "1" || methodInput.value === "2")) {
       methodInput.value = "4";
     }
@@ -127,7 +142,7 @@ fileInput.addEventListener("change", async () => {
 document.getElementById("fill-ones").addEventListener("click", () => {
   const n = Number(sizeInput.value);
   if (!Number.isInteger(n) || n < 1 || n > 128) {
-    showMessage("Choose a whole-number matrix size from 1 to 128 first.", "error");
+    showMessage("Enter a whole-number matrix size from 1 to 128 first.", "error");
     return;
   }
   const row = Array(n).fill("1").join(" ");
@@ -163,7 +178,7 @@ function showTable(place, headings, rows, secondsColumns) {
       const cell = line.insertCell();
       cell.textContent = typeof value === "string" ? value :
         secondsColumns.includes(index)
-          ? (Number(value) === 0 ? "below clock resolution" : Number(value).toExponential(3))
+          ? (Number(value) === 0 ? "too short to measure" : Number(value).toExponential(3))
           : Number(value).toLocaleString();
     });
   });
@@ -173,26 +188,29 @@ function showTable(place, headings, rows, secondsColumns) {
 const experiments = [
   { button: "run-counts", size: "count-size", status: "count-status",
     place: "count-table", download: "count-csv", filename: "browser_operation_counts.csv",
-    headings: ["n", "Direct ×", "Direct +",
-      "Strassen ×", "Strassen +/−", "Hybrid ×", "Hybrid +/−"], seconds: [] },
+    headings: ["n", "Direct additions", "Direct multiplications",
+      "Strassen additions/subtractions", "Strassen multiplications",
+      "Hybrid additions/subtractions", "Hybrid multiplications"], seconds: [] },
   { button: "run-runtime", size: "runtime-size", status: "runtime-status",
     place: "runtime-table", download: "runtime-csv", filename: "browser_runtime.csv",
     headings: ["n", "Repetitions",
       "Direct (s)", "Strassen (s)", "Hybrid (s)"], seconds: [2, 3, 4] },
   { button: "run-cutoffs", size: null, status: "cutoff-status",
     place: "cutoff-table", download: "cutoff-csv", filename: "browser_cutoff_sweep.csv",
-    headings: ["Cutoff n", "Hybrid time (s)"], seconds: [1] },
+    headings: ["Cutoff n", "Repetitions", "Average seconds"], seconds: [2] },
   { button: "run-arbitrary", size: null, status: "arbitrary-status",
     place: "arbitrary-table", download: "arbitrary-csv",
     filename: "browser_arbitrary_counts.csv",
-    headings: ["n", "Whole pad size", "Direct ×", "Direct +",
-      "Whole ×", "Whole +/−", "Odd ×", "Odd +/−"], seconds: [] },
+    headings: ["n", "Whole pad size", "Direct multiplications", "Direct additions",
+      "Whole multiplications", "Whole additions/subtractions",
+      "Odd multiplications", "Odd additions/subtractions"], seconds: [] },
   { button: "run-arbitrary-performance", size: "arbitrary-family",
     status: "arbitrary-performance-status", place: "arbitrary-performance-table",
     download: "arbitrary-performance-csv",
     filename: "browser_arbitrary_performance.csv",
-    headings: ["Family", "n", "Repetitions", "Direct ×", "Direct +",
-      "Whole ×", "Whole +/−", "Odd ×", "Odd +/−",
+    headings: ["Family", "n", "Repetitions", "Direct multiplications", "Direct additions",
+      "Whole multiplications", "Whole additions/subtractions",
+      "Odd multiplications", "Odd additions/subtractions",
       "Direct (s)", "Whole (s)", "Odd (s)"], seconds: [9, 10, 11] }
 ];
 
@@ -205,7 +223,7 @@ experiments.forEach((item, kind) => {
   download.addEventListener("click", () => saveText(csvText, item.filename));
   button.addEventListener("click", async () => {
     button.disabled = true;
-    status.textContent = "Running in this browser…";
+    status.textContent = "Running…";
     status.className = "message";
     place.replaceChildren();
     download.hidden = true;
@@ -218,14 +236,17 @@ experiments.forEach((item, kind) => {
       const result = JSON.parse(response);
       if (result.error) throw new Error(result.error);
       const families = ["2^k+1", "2^(k+1)-1", "3*2^(k-1)"];
-      const rows = kind === 4
-        ? result.rows.map(row => [families[row[0]], ...row.slice(1)])
-        : result.rows;
+      let rows = result.rows;
+      if (kind === 0) {
+        rows = rows.map(row => [row[0], row[2], row[1], row[4], row[3], row[6], row[5]]);
+      } else if (kind === 4) {
+        rows = rows.map(row => [families[row[0]], ...row.slice(1)]);
+      }
       showTable(place, item.headings, rows, item.seconds);
       csvText = [item.headings.join(","), ...rows.map(row => row.join(","))].join("\n") + "\n";
       download.hidden = false;
-      status.textContent = `Completed ${result.rows.length} rows. Browser results may differ from the saved Mac measurements.`;
-      status.className = "message success";
+      status.textContent = `Table ready (${result.rows.length} rows).`;
+      status.className = "message";
     } catch (error) {
       status.textContent = error.message || "The experiment could not finish.";
       status.className = "message error";
@@ -236,15 +257,22 @@ experiments.forEach((item, kind) => {
 });
 
 const revision = document.querySelector('meta[name="build-revision"]').content;
-createMatrixModule({ locateFile: path => `./${path}?v=${revision}` }).then(module => {
-  engine = module;
-  engineStatus.textContent = "C++ engine ready";
-  engineStatus.classList.add("ready");
-  multiplyButton.disabled = false;
-  experiments.forEach(item => { document.getElementById(item.button).disabled = false; });
-  multiply();
-}).catch(() => {
-  engineStatus.textContent = "Could not load C++ engine";
-  engineStatus.classList.add("failed");
-  showMessage("The browser calculation could not start. Please reload the page.", "error");
-});
+function showEngineError() {
+  if (location.protocol === "file:" || location.hostname === "127.0.0.1") {
+    showMessage("This file is only the website source. Open the GitHub Pages version below to use the buttons.", "error");
+    openPublished.hidden = false;
+  } else {
+    showMessage("The C++ calculation did not load. Try refreshing the page.", "error");
+  }
+}
+
+if (typeof createMatrixModule !== "function") {
+  showEngineError();
+} else {
+  createMatrixModule({ locateFile: path => `./${path}?v=${revision}` }).then(module => {
+    engine = module;
+    multiplyButton.disabled = false;
+    experiments.forEach(item => { document.getElementById(item.button).disabled = false; });
+    multiply();
+  }).catch(showEngineError);
+}
