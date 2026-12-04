@@ -39,7 +39,7 @@ void printMatrix(const Matrix& M) {
     }
 }
 
-// Direct / ordinary n x n matrix multiplication.
+// Direct / ordinary n x n matrix multiplication
 // Follows the professor's counting model:
 //   - first product is assigned to C[i][j] (1 multiplication, 0 additions)
 //   - each later term is added in (1 multiplication and 1 addition)
@@ -50,7 +50,7 @@ Matrix directMultiply(const Matrix& A, const Matrix& B,
 
     for (int i = 0; i < n; i++) {
         for (int j = 0; j < n; j++) {
-            // First product: assign, do not add onto a zero sum.
+            // First product: assign, do not add onto a zero sum
             C[i][j] = A[i][0] * B[0][j];
             multiplications++;
 
@@ -93,7 +93,7 @@ Matrix subtractMatrix(const Matrix& X, const Matrix& Y, long long& additionsSubt
     return result;
 }
 
-// Copy an (n/2) x (n/2) block out of M. Copying is not counted as arithmetic.
+// Copy an (n/2) x (n/2) block out of M. Copying is not counted as arithmetic
 Matrix getBlock(const Matrix& M, int rowStart, int colStart, int size) {
     Matrix block(size, std::vector<long long>(size));
 
@@ -106,7 +106,7 @@ Matrix getBlock(const Matrix& M, int rowStart, int colStart, int size) {
     return block;
 }
 
-// Copy a block into C. Copying is not counted as arithmetic.
+// Copy a block into C
 void setBlock(Matrix& C, const Matrix& block, int rowStart, int colStart) {
     int size = static_cast<int>(block.size());
 
@@ -137,9 +137,9 @@ bool matricesEqual(const Matrix& X, const Matrix& Y) {
     return true;
 }
 
-// Pure Strassen for powers of two
-// Recursive Strassen multiplication for n = 2^k.
-// Uses the professor's letter mapping and seven-product formulas.
+// Pure Strassen for powers of 2
+// Recursive Strassen multiplication for n = 2^k
+// Uses the professor's letter mapping and seven-product formulas
 Matrix strassenMultiply(const Matrix& A, const Matrix& B,
                         long long& multiplications,
                         long long& additionsSubtractions) {
@@ -223,7 +223,7 @@ Matrix strassenMultiply(const Matrix& A, const Matrix& B,
 }
 
 // Counter-free versions for wall-clock timing
-// Runtime versions follow the same steps, with only counter updates removed.
+// Runtime versions follow the same steps, with only counter updates removed
 Matrix directMultiplyRuntime(const Matrix& A, const Matrix& B) {
     int n = static_cast<int>(A.size());
     Matrix C(n, std::vector<long long>(n));
@@ -326,7 +326,7 @@ Matrix strassenMultiplyRuntime(const Matrix& A, const Matrix& B) {
 }
 
 // Extension I: Hybrid Strassen
-// Hybrid uses the same Strassen step, stopping at a Direct multiplication.
+// Hybrid uses the same Strassen step, stopping at a Direct multiplication
 Matrix hybridMultiply(const Matrix& A, const Matrix& B,
                         long long& multiplications,
                         long long& additionsSubtractions, int cutoffN) {
@@ -792,7 +792,7 @@ void processOneInput(int n, const Matrix& A, const Matrix& B) {
 }
 
 // Performance Evaluation I: arithmetic operation counts
-// Stores one measured row; the existing algorithms still use their own counters.
+// Stores one measured row; the existing algorithms still use their own counters
 struct OperationCountRow {
     int n;
     long long additionsSubtractions;
@@ -866,7 +866,7 @@ void runOperationCountExperiment() {
 
     std::vector<OperationCountRow> directRows;
     std::vector<OperationCountRow> strassenRows;
-    // Strassen base case. Each doubling below applies the integer recurrences.
+    // Strassen base case. Each doubling below applies the integer recurrences
     long long expectedStrassenMult = 1;
     long long expectedStrassenAddSub = 0;
 
@@ -928,7 +928,7 @@ void runOperationCountExperiment() {
         return;
     }
 
-    // Adjacent Direct/Strassen columns make spreadsheet comparisons convenient.
+    // Adjacent Direct/Strassen columns make spreadsheet comparisons convenient
     std::ofstream combined("results/operation_counts_combined.csv");
     combined << "n,direct_add_sub,direct_mult,direct_total,"
              << "strassen_add_sub,strassen_mult,strassen_total\n";
@@ -980,11 +980,11 @@ bool runtimeProductIsCorrect(const Matrix& C, int n) {
     return true;
 }
 
-// Returns total batch seconds, or -1 if the result check fails.
+// Returns total batch seconds, or -1 if the result check fails
 double measureRuntimeBatch(const Matrix& A, const Matrix& B,
                            int repetitions, bool useStrassen) {
     Matrix result;
-    // One observable scalar write per repetition keeps each result in use.
+    // One observable scalar write per repetition keeps each result in use
     volatile long long resultSink = 0;
     auto start = std::chrono::steady_clock::now();
     for (int repetition = 0; repetition < repetitions; repetition++) {
@@ -997,7 +997,7 @@ double measureRuntimeBatch(const Matrix& A, const Matrix& B,
     }
     auto end = std::chrono::steady_clock::now();
 
-    // Full verification and destruction of the final result are outside timing.
+    // Full verification and destruction of the final result are outside timing
     int n = static_cast<int>(A.size());
     if (resultSink != n || !runtimeProductIsCorrect(result, n)) {
         std::cout << "Runtime result check: FAIL\n";
@@ -1006,7 +1006,7 @@ double measureRuntimeBatch(const Matrix& A, const Matrix& B,
     return std::chrono::duration<double>(end - start).count();
 }
 
-// Calibration batches choose m; separate fresh batches provide reported times.
+// Calibration batches choose m; separate fresh batches provide reported times
 int chooseRuntimeRepetitions(const Matrix& A, const Matrix& B) {
     int repetitions = 1;
     while (true) {
@@ -1027,8 +1027,8 @@ int chooseRuntimeRepetitions(const Matrix& A, const Matrix& B) {
 
         int next = std::min(2 * repetitions, RUNTIME_MAX_REPETITIONS);
         double growth = static_cast<double>(next) / repetitions;
-        // A soft limit: do not grow a batch predicted to exceed one second.
-        // A single multiplication can itself exceed this limit for large n.
+        // soft limit: do not grow a batch predicted to exceed one second
+        // single multiplication can itself exceed this limit for large n
         if (slowerSeconds * growth > RUNTIME_SLOW_BATCH_LIMIT) {
             return repetitions;
         }
@@ -1097,7 +1097,7 @@ void runRuntimeExperiment() {
             long long strassenAdd = 0;
             Matrix countedDirect = directMultiply(A, B, directMult, directAdd);
             Matrix countedStrassen = strassenMultiply(A, B, strassenMult, strassenAdd);
-            // One untimed warm-up per runtime algorithm, also used for verification.
+            // One untimed warm-up per runtime algorithm, also used for verification
             Matrix warmDirect = directMultiplyRuntime(A, B);
             Matrix warmStrassen = strassenMultiplyRuntime(A, B);
             bool correct = matricesEqual(warmDirect, countedDirect) &&
@@ -1118,7 +1118,6 @@ void runRuntimeExperiment() {
             std::cout << "Experiment stopped. Runtime CSV was not updated.\n";
             return;
         }
-        // Fresh final batches; calibration measurements are discarded.
         double directBatch = measureRuntimeBatch(A, B, repetitions, false);
         if (directBatch <= 0) {
             std::cout << "FAIL: invalid Direct timing. Runtime CSV was not updated.\n";
@@ -1163,7 +1162,6 @@ void runRuntimeExperiment() {
     }
 }
 
-// Time one Hybrid batch using the same clock and result use as the other methods.
 double measureHybridBatch(const Matrix& A, const Matrix& B, int repetitions, int cutoffN) {
     Matrix result;
     volatile long long resultSink = 0;
@@ -1205,7 +1203,6 @@ void runHybridExtension() {
     sweep.close();
     std::cout << "Fastest tested cutoff: " << bestCutoff << "\n";
 
-    // Read the existing measured tables; retain their Direct and Strassen columns.
     std::ifstream operations("results/operation_counts_combined.csv");
     std::ifstream times("results/runtime_comparison.csv");
     if (!operations || !times) { std::cout << "Existing comparison CSV missing.\n"; return; }
@@ -1382,8 +1379,8 @@ void runArbitraryPerformance() {
                     std::cout << "Runtime version FAIL at n = " << n << '\n'; return;
                 }
             }
-            // Double one shared repetition count until the fastest batch is measurable.
-            // Stop before the predicted slowest batch becomes too long.
+            // Double one shared repetition count until the fastest batch is measurable
+            // Stop before the predicted slowest batch becomes too long
             int repetitions = 1;
             while (true) {
                 double batch[3];
@@ -1398,7 +1395,7 @@ void runArbitraryPerformance() {
                     break;
                 repetitions *= 2;
             }
-            // Calibration above is discarded; these fresh batches are reported.
+            // Calibration above is discarded; these fresh batches are reported
             for (int method = 0; method < 3; method++) {
                 double seconds = measureArbitraryBatch(A, B, method, repetitions);
                 if (seconds <= 0) { std::cout << "Timing FAIL at n = " << n << '\n'; return; }

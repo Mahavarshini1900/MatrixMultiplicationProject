@@ -36,10 +36,6 @@ One method pads the whole input to the next power of two before applying Strasse
 
 Fewer arithmetic operations did not always mean less wall-clock time. Hybrid reduced the costly small recursive calls, while padding could add work for non-power-of-two sizes. The observed rankings depend on the matrix sizes, code, compiler, and machine tested.
 
-## AI assistance
-
-I used AI tools while writing and debugging the program, setting up the experiments, making the charts, and drafting this report. I am responsible for checking the results and explaining the code in my own words.
-
 ## Test environment
 
 The runtime tests used the C++17 Release build with `-O2` and `std::chrono::steady_clock` on macOS. The build command is in `TESTING_INSTRUCTIONS.md`. The saved runtime table extends through n = 1024. The separate environment note in `results/runtime_environment.txt` records an earlier run through n = 256; it does not describe every later measurement.

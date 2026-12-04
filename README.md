@@ -1,42 +1,46 @@
-# C Sc 70010 - Matrix Multiplication Project
+# C Sc 70010 – Matrix Multiplication Project
 
-This is my C++17 project comparing ordinary (Direct) matrix multiplication with Strassen's algorithm. I also tested a Hybrid version that switches to Direct multiplication at a chosen size, plus two ways to use Strassen when the matrix size is not a power of two.
+This project compares Direct matrix multiplication and Strassen's algorithm in C++. I also implemented Hybrid Strassen and two padding methods for matrices whose sizes are not powers of two.
 
-The program is in `main.cpp`. The report and testing instructions are in `submission/`. The saved tables and charts are in `results/`. Python 3 and Matplotlib are needed only to make the charts again.
+The main program is in `main.cpp`. The report and testing instructions are in `submission/`, and the experimental results and plots are in `results/`.
 
-## Build and run on macOS
+## Build and run
 
-I used Apple's `clang++` from Xcode. From the project folder, compile with:
+The program uses C++17. I compiled it on macOS using Apple Clang.
 
-```sh
+From the project directory:
+
+```bash
 clang++ -std=c++17 -O2 -Wall -Wextra -pedantic main.cpp -o main_release
-```
-
-Then run:
-
-```sh
 ./main_release
 ```
 
-In Cursor, the **Build main.cpp (Release)** task uses these same flags. For timing experiments, use the Release build.
-
-## Using the menu
+## Program options
 
 ```text
-1  Enter matrices interactively (n must be a power of two)
-2  Read matrices from a file (n must be a power of two)
-3  Count Direct and Strassen operations
-4  Measure Direct and Strassen running times
-5  Run the Hybrid cutoff experiment and comparisons
-6  Test arbitrary-size matrices and the two padding methods
+1  Interactive matrix input
+2  Read matrices from a file
+3  Operation counting
+4  Wall-clock runtime comparison
+5  Hybrid Strassen
+6  Arbitrary-size matrix multiplication
 0  Exit
 ```
 
-For a quick interactive test, choose **1**, enter `2` for the size, then enter A followed by B:
+Options 1 and 2 use power-of-two matrix sizes. Option 6 supports other positive sizes using the padding methods.
+
+## Input examples
+
+For interactive input, choose option 1 and enter the matrix size followed by the entries of A and B.
+
+For example, with `n = 2`:
 
 ```text
+A:
 1 2
 3 4
+
+B:
 5 6
 7 8
 ```
@@ -48,35 +52,32 @@ The product is:
 43 50
 ```
 
-For file input, choose **2** and enter `input_2x2.txt`. The file starts with `n`, followed by `n` rows of A and `n` rows of B. `input_4x4.txt` is another example. `input_16x16.txt` lets you try the file-output path. For a size that is not a power of two, choose **6**, then **4** for interactive input or **5** for file input. Matrices up to size 8 print on screen; for larger matrices, the program asks where to save the product.
+For file input, choose option 2 and enter a filename such as `input_2x2.txt`. The file contains the matrix size, followed by the rows of A and B. Other examples are included in `input_4x4.txt` and `input_16x16.txt`.
 
-## Tests and saved results
+## Tests and results
 
-Run the built-in correctness tests with:
+Run the correctness tests using:
 
-```sh
+```bash
 ./main_release --tests
 ```
 
-Menu **6 → 1** also shows correctness examples for sizes 3, 5, 7, and 9. The CSV tables are in `results/`, and the charts are in `results/plots/`. Running an experiment again can overwrite its CSV, so make a copy first if you want to keep a particular run. Pure Strassen is slow at large sizes; try a small maximum size before starting a timing experiment.
+The program also includes correctness examples for arbitrary matrix sizes 3, 5, 7, and 9 under option 6.
 
-If you have Matplotlib installed, you can remake the charts from the saved CSVs:
+The operation-count and runtime tables are saved as CSV files in `results/`. The charts are in `results/plots/`.
 
-```sh
+To recreate the plots, use Python 3 with Matplotlib:
+
+```bash
 python3 plot_operation_counts.py
 python3 plot_runtime.py
 python3 plot_arbitrary_n.py
 ```
 
-The scripts save PNG and PDF files in `results/plots/`. The additions/subtractions chart leaves out `n = 1` because its count is zero and a logarithmic axis cannot show zero.
+The timing experiments use the optimized Release build. Running an experiment again may overwrite its saved CSV file.
 
-## Running it in a browser
+## GitHub Codespaces
 
-The same C++ program can run in a GitHub Codespace. On the repository page, choose **Code → Codespaces → Create codespace**. In its terminal, compile and run with:
+The program can also be compiled and run in a GitHub Codespace using a C++17 compiler. Repository access is required because the project is private.
 
-```sh
-g++ -std=c++17 -O2 -Wall -Wextra -pedantic main.cpp -o main_release
-./main_release
-```
-
-The repository is private, so another person needs access before they can open it. A Codespace runs on a different machine from my Mac, so I would not compare its timing results directly with the saved Mac results.
+Runtime measurements from Codespaces should not be compared directly with the saved measurements from my Mac.
