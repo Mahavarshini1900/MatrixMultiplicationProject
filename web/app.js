@@ -235,7 +235,8 @@ experiments.forEach((item, kind) => {
   });
 });
 
-createMatrixModule().then(module => {
+const revision = document.querySelector('meta[name="build-revision"]').content;
+createMatrixModule({ locateFile: path => `./${path}?v=${revision}` }).then(module => {
   engine = module;
   engineStatus.textContent = "C++ engine ready";
   engineStatus.classList.add("ready");

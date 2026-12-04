@@ -34,6 +34,7 @@ jobs:
             "-sEXPORTED_RUNTIME_METHODS=['ccall']" \
             -o dist/matrix.js
           cp web/index.html web/styles.css web/app.js dist/
+          sed -i "s/__BUILD_VERSION__/$GITHUB_SHA/g" dist/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
