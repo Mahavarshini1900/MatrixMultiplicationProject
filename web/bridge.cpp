@@ -229,7 +229,7 @@ extern "C" const char* run_experiment(int kind, int maxN) {
             double direct = measureRuntimeBatch(A, B, repetitions, false);
             double strassen = measureRuntimeBatch(A, B, repetitions, true);
             double hybrid = measureHybridBatch(A, B, repetitions, 64);
-            if (direct <= 0 || strassen <= 0 || hybrid <= 0) {
+            if (direct < 0 || strassen < 0 || hybrid < 0) {
                 reply = "{\"error\":\"Runtime result check failed.\"}";
                 return reply.c_str();
             }
@@ -308,7 +308,7 @@ extern "C" const char* run_experiment(int kind, int maxN) {
                 for (int method = 0; method < 3; method++) {
                     batch[method] = measureArbitraryBatch(A, B, method, repetitions);
                 }
-                if (batch[0] <= 0 || batch[1] <= 0 || batch[2] <= 0) {
+            if (batch[0] < 0 || batch[1] < 0 || batch[2] < 0) {
                     reply = "{\"error\":\"Arbitrary-size timing failed.\"}";
                     return reply.c_str();
                 }
@@ -322,7 +322,7 @@ extern "C" const char* run_experiment(int kind, int maxN) {
             double seconds[3];
             for (int method = 0; method < 3; method++) {
                 seconds[method] = measureArbitraryBatch(A, B, method, repetitions);
-                if (seconds[method] <= 0) {
+                if (seconds[method] < 0) {
                     reply = "{\"error\":\"Arbitrary-size timing failed.\"}";
                     return reply.c_str();
                 }

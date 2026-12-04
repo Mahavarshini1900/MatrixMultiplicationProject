@@ -163,7 +163,7 @@ function showTable(place, headings, rows, secondsColumns) {
       const cell = line.insertCell();
       cell.textContent = typeof value === "string" ? value :
         secondsColumns.includes(index)
-          ? Number(value).toExponential(3)
+          ? (Number(value) === 0 ? "below clock resolution" : Number(value).toExponential(3))
           : Number(value).toLocaleString();
     });
   });
