@@ -50,6 +50,9 @@
           </label>
         </div>
 
+        <label class="file-input" for="input-file">Or load a project data file (n, then A, then B)
+          <input id="input-file" type="file" accept=".txt,text/plain">
+        </label>
         <p class="field-help">Enter one row per line, with spaces between numbers. Use positive integers from 1 to 1000. Pure Strassen and Hybrid require n to be a power of two.</p>
         <div class="matrix-fields">
           <label for="matrix-a">Matrix A
@@ -82,10 +85,57 @@
         <div><span>Multiplications</span><strong id="multiplications"></strong></div>
         <div><span>Additions / subtractions</span><strong id="additions"></strong></div>
         <div><span>Matches Direct</span><strong id="matches"></strong></div>
+        <div><span>Wall-clock time per multiplication</span><strong id="seconds"></strong><small id="repetitions"></small></div>
       </div>
     </section>
 
-    <p class="note">These are arithmetic operation counts from the selected C++ method. This page does not run the timing experiments or replace the console program.</p>
+    <p class="note">Timing measures the C++ multiplication work in this browser, using an uncounted version of the selected method. It excludes input, operation counting, and displaying the result. Browser times depend on your device and should not be compared directly with the saved Mac experiment.</p>
+
+    <section class="experiments" aria-labelledby="experiments-heading">
+      <p class="eyebrow dark">Project experiments</p>
+      <h2 id="experiments-heading">Try the comparisons</h2>
+      <p class="field-help">These tables use fresh all-ones matrices and run in your browser. They do not change the CSV files saved with the report.</p>
+      <div class="experiment-grid">
+        <div class="experiment-card">
+          <h3>Performance Evaluation I · operation counts</h3>
+          <p>Compare measured Direct, Strassen, and Hybrid counts as n doubles.</p>
+          <label for="count-size">Largest n
+            <select id="count-size"><option>8</option><option selected>16</option><option>32</option><option>64</option><option>128</option></select>
+          </label>
+          <button id="run-counts" type="button" class="secondary" disabled>Run count table</button>
+          <p id="count-status" class="message" role="status"></p>
+          <button id="count-csv" type="button" class="text-button" hidden>Download browser CSV</button>
+          <div id="count-table" class="table-scroll"></div>
+        </div>
+        <div class="experiment-card">
+          <h3>Performance Evaluation II · wall-clock time</h3>
+          <p>Time Direct, Strassen, and Hybrid with separate uncounted C++ functions. Results are average seconds per multiplication.</p>
+          <label for="runtime-size">Largest n
+            <select id="runtime-size"><option selected>8</option><option>16</option><option>32</option><option>64</option></select>
+          </label>
+          <button id="run-runtime" type="button" class="secondary" disabled>Run runtime table</button>
+          <p id="runtime-status" class="message" role="status"></p>
+          <button id="runtime-csv" type="button" class="text-button" hidden>Download browser CSV</button>
+          <div id="runtime-table" class="table-scroll"></div>
+        </div>
+        <div class="experiment-card">
+          <h3>Extension I · Hybrid cutoff sweep</h3>
+          <p>Try several cutoffs at n = 128. This browser run does not change the project's chosen cutoff of 64.</p>
+          <button id="run-cutoffs" type="button" class="secondary" disabled>Run cutoff sweep</button>
+          <p id="cutoff-status" class="message" role="status"></p>
+          <button id="cutoff-csv" type="button" class="text-button" hidden>Download browser CSV</button>
+          <div id="cutoff-table" class="table-scroll"></div>
+        </div>
+        <div class="experiment-card">
+          <h3>Extension II · arbitrary sizes</h3>
+          <p>Check Direct against both padding methods for n = 3, 5, 7, and 9. You can also enter your own size above.</p>
+          <button id="run-arbitrary" type="button" class="secondary" disabled>Run correctness examples</button>
+          <p id="arbitrary-status" class="message" role="status"></p>
+          <button id="arbitrary-csv" type="button" class="text-button" hidden>Download browser CSV</button>
+          <div id="arbitrary-table" class="table-scroll"></div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">

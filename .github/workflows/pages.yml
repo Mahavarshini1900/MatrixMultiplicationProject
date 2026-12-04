@@ -30,7 +30,7 @@ jobs:
           em++ -std=c++17 -O2 web/bridge.cpp /tmp/matrix-main.o \
             --no-entry -sMODULARIZE=1 -sEXPORT_NAME=createMatrixModule \
             -sENVIRONMENT=web -sALLOW_MEMORY_GROWTH=1 \
-            "-sEXPORTED_FUNCTIONS=['_multiply_matrices']" \
+            "-sEXPORTED_FUNCTIONS=['_multiply_matrices','_measure_matrices','_run_experiment']" \
             "-sEXPORTED_RUNTIME_METHODS=['ccall']" \
             -o dist/matrix.js
           cp web/index.html web/styles.css web/app.js dist/
