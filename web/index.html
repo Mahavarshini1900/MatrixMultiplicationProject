@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10263a">
+  <title>Matrix Multiplication | C Sc 70010</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./matrix.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-content">
+      <div>
+        <p class="eyebrow">C Sc 70010 · Algorithms project</p>
+        <h1>Matrix multiplication</h1>
+        <p class="intro">Enter two square matrices and compare the course project's C++ methods in your browser.</p>
+      </div>
+      <span id="engine-status" class="engine-status" role="status">Loading C++ engine…</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="workbench" aria-labelledby="workbench-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow dark">Try the algorithms</p>
+          <h2 id="workbench-heading">Multiply A × B</h2>
+        </div>
+        <div class="samples" aria-label="Load an example">
+          <button id="sample-2" type="button" class="secondary">2 × 2 example</button>
+          <button id="sample-3" type="button" class="secondary">3 × 3 example</button>
+        </div>
+      </div>
+
+      <form id="matrix-form">
+        <div class="settings-row">
+          <label for="size">Matrix size n
+            <input id="size" name="size" type="number" min="1" max="128" step="1" value="2" required>
+          </label>
+          <label for="method">Method
+            <select id="method" name="method">
+              <option value="0">Direct</option>
+              <option value="1" selected>Pure Strassen</option>
+              <option value="2">Hybrid Strassen (cutoff 64)</option>
+              <option value="3">Strassen, pad whole matrix</option>
+              <option value="4">Strassen, pad odd steps</option>
+            </select>
+          </label>
+        </div>
+
+        <p class="field-help">Enter one row per line, with spaces between numbers. Use positive integers from 1 to 1000. Pure Strassen and Hybrid require n to be a power of two.</p>
+        <div class="matrix-fields">
+          <label for="matrix-a">Matrix A
+            <textarea id="matrix-a" name="matrix-a" spellcheck="false" required>1 2
+3 4</textarea>
+          </label>
+          <label for="matrix-b">Matrix B
+            <textarea id="matrix-b" name="matrix-b" spellcheck="false" required>5 6
+7 8</textarea>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button id="multiply" type="submit" class="primary" disabled>Multiply matrices</button>
+          <button id="fill-ones" type="button" class="text-button">Fill both with ones</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="result-card" class="result-card" aria-labelledby="result-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow dark">Result</p>
+          <h2 id="result-heading">C = A × B</h2>
+        </div>
+        <button id="download" type="button" class="secondary" hidden>Download C as text</button>
+      </div>
+      <p id="message" class="message" role="status">The 2 × 2 example will appear when the C++ engine is ready.</p>
+      <pre id="matrix-c" class="matrix-output" hidden></pre>
+      <div id="counts" class="counts" hidden>
+        <div><span>Multiplications</span><strong id="multiplications"></strong></div>
+        <div><span>Additions / subtractions</span><strong id="additions"></strong></div>
+        <div><span>Matches Direct</span><strong id="matches"></strong></div>
+      </div>
+    </section>
+
+    <p class="note">These are arithmetic operation counts from the selected C++ method. This page does not run the timing experiments or replace the console program.</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-content">
+      <span>C Sc 70010 · Matrix Multiplication Project</span>
+      <nav aria-label="Project files">
+        <a href="https://github.com/Mahavarshini1900/MatrixMultiplicationProject">Source code</a>
+        <a href="https://github.com/Mahavarshini1900/MatrixMultiplicationProject/blob/main/submission/REPORT.md">Report</a>
+        <a href="https://github.com/Mahavarshini1900/MatrixMultiplicationProject/tree/main/results">Saved results</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

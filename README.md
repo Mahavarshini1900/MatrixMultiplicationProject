@@ -4,6 +4,10 @@ This project compares Direct matrix multiplication and Strassen's algorithm in C
 
 The main program is in `main.cpp`. The report and testing instructions are in `submission/`, and the experimental results and plots are in `results/`.
 
+## Try it in a browser
+
+The [interactive demo](https://mahavarshini1900.github.io/MatrixMultiplicationProject/) lets you enter two matrices, choose a method, and see the product and operation counts. It runs the same C++ multiplication functions as the console program. The browser demo accepts sizes up to 128 and positive entries from 1 to 1000; Pure Strassen and Hybrid Strassen require a power-of-two size. The course program and its saved timing results remain the reference for the report.
+
 ## Build and run
 
 The program uses C++17. I compiled it on macOS using Apple Clang.

@@ -1,0 +1,50 @@
+name: Build matrix demo
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - main.cpp
+      - web/**
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the WebAssembly compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y emscripten
+      - name: Build the C++ browser engine
+        run: |
+          mkdir dist
+          em++ -std=c++17 -O2 -Dmain=consoleMain -c main.cpp -o /tmp/matrix-main.o
+          em++ -std=c++17 -O2 web/bridge.cpp /tmp/matrix-main.o \
+            -sNO_ENTRY=1 -sMODULARIZE=1 -sEXPORT_NAME=createMatrixModule \
+            -sENVIRONMENT=web -sALLOW_MEMORY_GROWTH=1 \
+            "-sEXPORTED_FUNCTIONS=['_multiply_matrices']" \
+            "-sEXPORTED_RUNTIME_METHODS=['ccall']" \
+            -o dist/matrix.js
+          cp web/index.html web/styles.css web/app.js dist/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    if: ${{ !github.event.repository.private }}
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
