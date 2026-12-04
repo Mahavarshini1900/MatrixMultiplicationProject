@@ -28,7 +28,7 @@ jobs:
           mkdir dist
           em++ -std=c++17 -O2 -Dmain=consoleMain -c main.cpp -o /tmp/matrix-main.o
           em++ -std=c++17 -O2 web/bridge.cpp /tmp/matrix-main.o \
-            -sNO_ENTRY=1 -sMODULARIZE=1 -sEXPORT_NAME=createMatrixModule \
+            --no-entry -sMODULARIZE=1 -sEXPORT_NAME=createMatrixModule \
             -sENVIRONMENT=web -sALLOW_MEMORY_GROWTH=1 \
             "-sEXPORTED_FUNCTIONS=['_multiply_matrices']" \
             "-sEXPORTED_RUNTIME_METHODS=['ccall']" \
