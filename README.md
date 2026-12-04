@@ -78,6 +78,6 @@ The timing experiments use the optimized Release build. Running an experiment ag
 
 ## GitHub Codespaces
 
-The program can also be compiled and run in a GitHub Codespace using a C++17 compiler. Repository access is required because the project is private.
+The program can also be compiled and run in a GitHub Codespace using a C++17 compiler.
 
 Runtime measurements from Codespaces should not be compared directly with the saved measurements from my Mac.
