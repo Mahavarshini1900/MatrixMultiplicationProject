@@ -9,7 +9,7 @@ clang++ -std=c++17 -O2 -Wall -Wextra -pedantic main.cpp -o main_release
 
 Menu: **1** interactive power-of-two input; **2** power-of-two data file; **3** operation counts; **4** runtime; **5** Hybrid cutoff/comparison; **6** arbitrary-size extension; **0** exit.
 
-For a quick interactive test, choose **1**, enter `2`, then type the rows of A and B from `input_2x2.txt` (leave out the first line, which is the size). The result should be `19 22` and `43 50`. For file input, choose **2** and enter `input_2x2.txt` or `input_4x4.txt`. Each file has n on the first line, followed by n rows of A and n rows of B. Values may be separated by spaces or newlines.
+For a quick interactive test, choose **1**, enter `2`, then type the rows of A and B from `input_2x2.txt` (leave out the first line, which is the size). The result should be `19 22` and `43 50`. For file input, choose **2** and enter `input_2x2.txt` or `input_4x4.txt`. Each file has n on the first line, followed by n rows of A and n rows of B, for 2n + 1 lines total.
 
 For an arbitrary-size example, choose **6 → 4**, enter `3`, then a 3×3 A and B. Choose **6 → 1** to see built-in n = 3, 5, 7, and 9 examples. **6 → 5** reads an arbitrary-size input file. The normal menu options 1 and 2 require n to be a power of two.
 

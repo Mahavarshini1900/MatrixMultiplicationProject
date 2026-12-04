@@ -33,14 +33,12 @@ Options 1 and 2 use power-of-two matrix sizes. Option 6 supports other positive 
 
 For interactive input, choose option 1 and enter the matrix size followed by the entries of A and B.
 
-For example, with `n = 2`:
+For example, choose option 1 and enter these numbers when prompted. The first line is `n`, the next two rows are A, and the last two rows are B:
 
 ```text
-A:
+2
 1 2
 3 4
-
-B:
 5 6
 7 8
 ```

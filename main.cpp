@@ -93,7 +93,7 @@ Matrix subtractMatrix(const Matrix& X, const Matrix& Y, long long& additionsSubt
     return result;
 }
 
-// Copy an (n/2) x (n/2) block out of M. Copying is not counted as arithmetic
+// Copy a square block. Copying is not counted as arithmetic
 Matrix getBlock(const Matrix& M, int rowStart, int colStart, int size) {
     Matrix block(size, std::vector<long long>(size));
 
@@ -106,7 +106,6 @@ Matrix getBlock(const Matrix& M, int rowStart, int colStart, int size) {
     return block;
 }
 
-// Copy a block into C
 void setBlock(Matrix& C, const Matrix& block, int rowStart, int colStart) {
     int size = static_cast<int>(block.size());
 
@@ -137,9 +136,7 @@ bool matricesEqual(const Matrix& X, const Matrix& Y) {
     return true;
 }
 
-// Pure Strassen for powers of 2
-// Recursive Strassen multiplication for n = 2^k
-// Uses the professor's letter mapping and seven-product formulas
+// Strassen multiplication for n = 2^k
 Matrix strassenMultiply(const Matrix& A, const Matrix& B,
                         long long& multiplications,
                         long long& additionsSubtractions) {
@@ -222,8 +219,7 @@ Matrix strassenMultiply(const Matrix& A, const Matrix& B,
     return C;
 }
 
-// Counter-free versions for wall-clock timing
-// Runtime versions follow the same steps, with only counter updates removed
+// Versions without counters, used for timing
 Matrix directMultiplyRuntime(const Matrix& A, const Matrix& B) {
     int n = static_cast<int>(A.size());
     Matrix C(n, std::vector<long long>(n));
@@ -792,7 +788,6 @@ void processOneInput(int n, const Matrix& A, const Matrix& B) {
 }
 
 // Performance Evaluation I: arithmetic operation counts
-// Stores one measured row; the existing algorithms still use their own counters
 struct OperationCountRow {
     int n;
     long long additionsSubtractions;

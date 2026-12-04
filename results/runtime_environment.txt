@@ -35,9 +35,9 @@ Final retained result verification and destruction are outside timing
 Input/output and theory checks are outside timing
 
 Validation runs completed in order: maxN=64, maxN=128, maxN=256
-Final runtime_comparison.csv and runtime plot: maxN=256
+At the time of this snapshot, runtime_comparison.csv and the runtime plot ended at n=256. The later saved CSV extends through n=1024.
 All correctness checks passed; every recorded average is positive
 The faster batches were below the 0.1-second target because of the bounded repetition policy
 The n=1 case reached the repetition cap; larger sizes reached the slower-batch limit
 These are single-batch measurements on this machine; background load and thermal state can vary
-This file is a manual snapshot. Update it after changing build settings or rerunning experiments
+This is a historical snapshot; it does not describe every later experiment.
