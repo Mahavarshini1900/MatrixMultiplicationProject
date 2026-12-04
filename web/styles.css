@@ -61,6 +61,7 @@ textarea { min-height: 170px; resize: vertical; font-family: ui-monospace, SFMon
 .experiment-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.3rem; }
 .experiment-card { background: #fff; border: 1px solid #dbe5ec; border-radius: 16px; padding: 1.3rem; }
 .experiment-card h3 { margin: 0; font-size: 1.15rem; }
+.experiment-card h4 { margin: 1.5rem 0 .2rem; font-size: 1rem; }
 .experiment-card p { color: #526575; line-height: 1.5; }
 .experiment-card label { max-width: 180px; margin-bottom: 1rem; }
 .experiment-card .secondary { margin-bottom: 1rem; }

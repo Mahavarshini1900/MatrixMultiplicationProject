@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <chrono>
 #include <iomanip>
 #include <sstream>
@@ -31,6 +32,9 @@ double measureHybridBatch(const Matrix& A, const Matrix& B,
                           int repetitions, int cutoffN);
 Matrix arbitraryExample(int n, bool first);
 int nextPowerOfTwo(int n);
+Matrix arbitraryRuntimeMethod(const Matrix& A, const Matrix& B, int method);
+double measureArbitraryBatch(const Matrix& A, const Matrix& B,
+                             int method, int repetitions);
 
 bool readMatrices(const char* input, int method, Matrix& A, Matrix& B,
                   std::string& error) {
@@ -178,13 +182,15 @@ extern "C" const char* measure_matrices(const char* input, int method) {
 }
 
 // Browser experiments use fresh all-ones matrices, like the console experiments.
-// 0: counts, 1: runtime, 2: Hybrid cutoffs, 3: arbitrary-size examples.
+// 0: counts, 1: runtime, 2: Hybrid cutoffs, 3: arbitrary examples,
+// 4: arbitrary-size performance for one chosen size family.
 extern "C" const char* run_experiment(int kind, int maxN) {
     static std::string reply;
-    if (kind < 0 || kind > 3 ||
-        (kind != 3 && (!isPowerOfTwo(maxN) || maxN > 128)) ||
+    if (kind < 0 || kind > 4 ||
+        (kind <= 2 && (!isPowerOfTwo(maxN) || maxN > 128)) ||
         (kind == 1 && maxN > 64) ||
-        (kind == 2 && maxN < 16)) {
+        (kind == 2 && maxN < 16) ||
+        (kind == 4 && (maxN < 0 || maxN > 2))) {
         reply = "{\"error\":\"Choose an allowed power-of-two size for this experiment.\"}";
         return reply.c_str();
     }
@@ -251,7 +257,7 @@ extern "C" const char* run_experiment(int kind, int maxN) {
             out << '[' << cutoff << ',' << seconds << ']';
             first = false;
         }
-    } else {
+    } else if (kind == 3) {
         for (int n : {3, 5, 7, 9}) {
             Matrix A = arbitraryExample(n, true);
             Matrix B = arbitraryExample(n, false);
@@ -267,6 +273,68 @@ extern "C" const char* run_experiment(int kind, int maxN) {
             out << '[' << n << ',' << nextPowerOfTwo(n) << ','
                 << dm << ',' << da << ',' << wm << ',' << wa
                 << ',' << om << ',' << oa << ']';
+            first = false;
+        }
+    } else {
+        const std::vector<std::vector<int>> sizes = {
+            {3, 5, 9, 17, 33}, {3, 7, 15, 31}, {3, 6, 12, 24, 48}
+        };
+        int family = maxN;
+        for (int n : sizes[family]) {
+            Matrix A(n, std::vector<long long>(n, 1));
+            Matrix B = A;
+            long long mult[3] = {0, 0, 0};
+            long long add[3] = {0, 0, 0};
+            Matrix products[3] = {
+                directMultiply(A, B, mult[0], add[0]),
+                strassenWholePadding(A, B, mult[1], add[1]),
+                strassenOddPadding(A, B, mult[2], add[2])
+            };
+            if (!matricesEqual(products[0], products[1]) ||
+                !matricesEqual(products[0], products[2])) {
+                reply = "{\"error\":\"Arbitrary-size performance result did not match Direct.\"}";
+                return reply.c_str();
+            }
+            for (int method = 0; method < 3; method++) {
+                Matrix warm = arbitraryRuntimeMethod(A, B, method);
+                if (!matricesEqual(warm, products[method])) {
+                    reply = "{\"error\":\"Arbitrary-size runtime result was incorrect.\"}";
+                    return reply.c_str();
+                }
+            }
+            int repetitions = 1;
+            while (true) {
+                double batch[3];
+                for (int method = 0; method < 3; method++) {
+                    batch[method] = measureArbitraryBatch(A, B, method, repetitions);
+                }
+                if (batch[0] <= 0 || batch[1] <= 0 || batch[2] <= 0) {
+                    reply = "{\"error\":\"Arbitrary-size timing failed.\"}";
+                    return reply.c_str();
+                }
+                double fastest = std::min(batch[0], std::min(batch[1], batch[2]));
+                double slowest = std::max(batch[0], std::max(batch[1], batch[2]));
+                if (fastest >= 0.01 || repetitions >= 100000 || slowest * 2 > 0.5) {
+                    break;
+                }
+                repetitions *= 2;
+            }
+            double seconds[3];
+            for (int method = 0; method < 3; method++) {
+                seconds[method] = measureArbitraryBatch(A, B, method, repetitions);
+                if (seconds[method] <= 0) {
+                    reply = "{\"error\":\"Arbitrary-size timing failed.\"}";
+                    return reply.c_str();
+                }
+            }
+            if (!first) out << ',';
+            out << '[' << family << ',' << n << ',' << repetitions
+                << ',' << mult[0] << ',' << add[0]
+                << ',' << mult[1] << ',' << add[1]
+                << ',' << mult[2] << ',' << add[2]
+                << ',' << seconds[0] / repetitions
+                << ',' << seconds[1] / repetitions
+                << ',' << seconds[2] / repetitions << ']';
             first = false;
         }
     }

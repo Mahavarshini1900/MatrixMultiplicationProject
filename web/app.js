@@ -161,9 +161,10 @@ function showTable(place, headings, rows, secondsColumns) {
     const line = body.insertRow();
     row.forEach((value, index) => {
       const cell = line.insertCell();
-      cell.textContent = secondsColumns.includes(index)
-        ? Number(value).toExponential(3)
-        : Number(value).toLocaleString();
+      cell.textContent = typeof value === "string" ? value :
+        secondsColumns.includes(index)
+          ? Number(value).toExponential(3)
+          : Number(value).toLocaleString();
     });
   });
   place.replaceChildren(table);
@@ -185,7 +186,14 @@ const experiments = [
     place: "arbitrary-table", download: "arbitrary-csv",
     filename: "browser_arbitrary_counts.csv",
     headings: ["n", "Whole pad size", "Direct ×", "Direct +",
-      "Whole ×", "Whole +/−", "Odd ×", "Odd +/−"], seconds: [] }
+      "Whole ×", "Whole +/−", "Odd ×", "Odd +/−"], seconds: [] },
+  { button: "run-arbitrary-performance", size: "arbitrary-family",
+    status: "arbitrary-performance-status", place: "arbitrary-performance-table",
+    download: "arbitrary-performance-csv",
+    filename: "browser_arbitrary_performance.csv",
+    headings: ["Family", "n", "Repetitions", "Direct ×", "Direct +",
+      "Whole ×", "Whole +/−", "Odd ×", "Odd +/−",
+      "Direct (s)", "Whole (s)", "Odd (s)"], seconds: [9, 10, 11] }
 ];
 
 experiments.forEach((item, kind) => {
@@ -209,8 +217,12 @@ experiments.forEach((item, kind) => {
         ["number", "number"], [kind, maxN]);
       const result = JSON.parse(response);
       if (result.error) throw new Error(result.error);
-      showTable(place, item.headings, result.rows, item.seconds);
-      csvText = [item.headings.join(","), ...result.rows.map(row => row.join(","))].join("\n") + "\n";
+      const families = ["2^k+1", "2^(k+1)-1", "3*2^(k-1)"];
+      const rows = kind === 4
+        ? result.rows.map(row => [families[row[0]], ...row.slice(1)])
+        : result.rows;
+      showTable(place, item.headings, rows, item.seconds);
+      csvText = [item.headings.join(","), ...rows.map(row => row.join(","))].join("\n") + "\n";
       download.hidden = false;
       status.textContent = `Completed ${result.rows.length} rows. Browser results may differ from the saved Mac measurements.`;
       status.className = "message success";

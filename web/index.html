@@ -133,6 +133,19 @@
           <p id="arbitrary-status" class="message" role="status"></p>
           <button id="arbitrary-csv" type="button" class="text-button" hidden>Download browser CSV</button>
           <div id="arbitrary-table" class="table-scroll"></div>
+          <h4>Arbitrary-size performance</h4>
+          <p>Choose one of the size families used in the console experiment. This timing run may take a while.</p>
+          <label for="arbitrary-family">Size family
+            <select id="arbitrary-family">
+              <option value="0">2^k + 1</option>
+              <option value="1">2^(k+1) - 1</option>
+              <option value="2">3 × 2^(k-1)</option>
+            </select>
+          </label>
+          <button id="run-arbitrary-performance" type="button" class="secondary" disabled>Run arbitrary-size performance</button>
+          <p id="arbitrary-performance-status" class="message" role="status"></p>
+          <button id="arbitrary-performance-csv" type="button" class="text-button" hidden>Download browser CSV</button>
+          <div id="arbitrary-performance-table" class="table-scroll"></div>
         </div>
       </div>
     </section>

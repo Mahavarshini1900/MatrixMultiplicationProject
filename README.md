@@ -6,7 +6,7 @@ The main program is in `main.cpp`. The report and testing instructions are in `s
 
 ## Try it in a browser
 
-The [interactive website](https://mahavarshini1900.github.io/MatrixMultiplicationProject/) lets you enter two matrices or load a project-format text file, choose a method, and see the product, operation counts, and wall-clock time. It also has browser versions of the operation-count and runtime tables, a Hybrid cutoff sweep, and arbitrary-size correctness examples. The website calls the same C++ algorithms as the console program. It accepts sizes up to 128 and positive entries from 1 to 1000; Pure Strassen and Hybrid Strassen require a power-of-two size. Browser experiments have smaller practical limits and may give different times from the saved Mac results in the report.
+The [interactive website](https://mahavarshini1900.github.io/MatrixMultiplicationProject/) lets you enter two matrices or load a project-format text file, choose a method, and see the product, operation counts, and wall-clock time. It also has browser versions of the operation-count and runtime tables, a Hybrid cutoff sweep, arbitrary-size correctness examples, and the Extension II performance families. You can download each browser table as a CSV. The website calls the same C++ algorithms as the console program. It accepts sizes up to 128 and positive entries from 1 to 1000; Pure Strassen and Hybrid Strassen require a power-of-two size. Browser experiments have smaller practical limits and may give different times from the saved Mac results in the report.
 
 ## Build and run
 
